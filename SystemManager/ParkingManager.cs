@@ -4,6 +4,7 @@ using ParkingGarage.Models.Vechiles;
 using ParkingGarage.Logger;
 using ParkingGarage.Storage;
 using ParkingGarage.PaymentsMethod;
+using ParkingGarage.Calculator;
 
 namespace ParkingGarage.SystemManager.ParkingManager
 {
@@ -14,19 +15,20 @@ namespace ParkingGarage.SystemManager.ParkingManager
         PreOrderValidation preOrderValidator = new PreOrderValidation();
         CashPayment cash = new CashPayment();
         CreditCardPayment creditCard =  new CreditCardPayment();
+        RateCalculator rateCalculator = new RateCalculator();
 
         public void NewPreOrder(Vechile vehcile)
         {
             if (preOrderValidator.PreOrderValidate(vehcile))
             {
-                Order newOrder = new Order(vehcile.Id, vehcile.GetType(), OrderStatus.PreOrder);
+                Order newOrder = new Order(vehcile.Id, vehcile.GetType(), vehcile.GetRate(), OrderStatus.PreOrder);
                 logger.log("New PreOrder has been made");
                 orderRepo.AddToRepo(newOrder);
             }
 
         }
 
-        public void EntryWithPreOrder(int orderId)
+        public void EntryWithPreOrder(string orderId)
         {
             Order? orderObj = orderRepo.GetOrderById(orderId); //can be null
             if (orderObj == null)
@@ -35,6 +37,7 @@ namespace ParkingGarage.SystemManager.ParkingManager
             }
             orderObj.EntryTime = DateTime.Now;
             orderObj.OrderStatus = OrderStatus.Parking;
+            logger.log($"The order found and the car successfully enter to the garage at {orderObj.EntryTime}");
         }   
                 
 
@@ -42,7 +45,7 @@ namespace ParkingGarage.SystemManager.ParkingManager
 
         public void NewOrderEntry(Vechile vehcile)
         {
-            Order newOrder = new Order(vehcile.Id, vehcile.GetType(), OrderStatus.New);
+            Order newOrder = new Order(vehcile.Id, vehcile.GetType(), vehcile.GetRate(),OrderStatus.New );
             logger.log("The order created");
 
 
@@ -59,10 +62,17 @@ namespace ParkingGarage.SystemManager.ParkingManager
 
 
 
-        public void ExitFromGarage(int id , IPayable payment)
+        public bool ExitFromGarage(string id , IPayable payment)
         {
             Order? orderObj = orderRepo.GetOrderById(id); // can be null
+            if (orderObj == null)
+            {
+                return false;
+            }
 
+            int amountToPay = rateCalculator.Calc((DateTime)orderObj.EntryTime, (DateTime)orderObj.ExitTime, orderObj.HourRate);
+
+            logger.log($"This is the amount to pay : {amountToPay}");
             bool isPayed = payment.Pay();
             if (isPayed)
             {
@@ -71,9 +81,11 @@ namespace ParkingGarage.SystemManager.ParkingManager
             }
 
             logger.log("The vechile exited from the garage");
-            
+
+            return true;
         }
 
+        
         public void GetAllOrders() 
         { }
     }

@@ -4,10 +4,12 @@ namespace ParkingGarage.Models.Vechiles
 {
     public class Car : Vechile
     {
-        public Car(int id)
-            : base(id) { }
+        public Car(string id)
+            : base(id) { Rate = 15; }
 
         public override string GetType()
             => "Car";
+        public override int GetRate()
+            => Rate;
     }
 }

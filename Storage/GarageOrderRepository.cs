@@ -5,7 +5,7 @@ namespace ParkingGarage.Storage
 {
     public class OrderRepository
     {
-        private List<Order> _orderRepository;
+        private List<Order> _orderRepository = new List<Order>();
 
 
         public void AddToRepo(Order obj)
@@ -13,7 +13,7 @@ namespace ParkingGarage.Storage
             _orderRepository.Add(obj);
         }
 
-        public Order GetOrderById(int id)
+        public Order GetOrderById(string id)
         {
             foreach (Order order in _orderRepository)
             {
@@ -24,6 +24,8 @@ namespace ParkingGarage.Storage
             }
             return null; //need to handle this;
         }
+
+        
     }
 
       

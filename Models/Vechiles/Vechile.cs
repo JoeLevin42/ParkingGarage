@@ -3,13 +3,15 @@ namespace ParkingGarage.Models.Vechiles
 {
     public abstract class Vechile
     {
-        public int Id { get; }
-
-        protected Vechile(int id)
+        public string Id { get; }
+        public int Rate { get; set; }
+        protected Vechile(string id)
         {
-            Id = id;        
+            Id = id;
+           
         }
 
         public abstract string GetType();
+        public abstract int GetRate();
     }
 }
